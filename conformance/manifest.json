@@ -166,6 +166,11 @@
       "dir": "0033-signature-non-ascii",
       "endpoint": "/balance",
       "kind": "transport"
+    },
+    {
+      "dir": "0034-session-payload-echoed",
+      "endpoint": "/balance",
+      "kind": "ledger"
     }
   ]
 }

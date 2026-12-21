@@ -99,14 +99,26 @@ type Wallet struct {
 	tombstones      map[string]bool
 	freespinsIssues map[string]StoredFreespinsIssue
 	rounds          map[string]string
+	openingBalance  *beexar.Money
 	nextTx          int
 	nextRound       int
+}
+
+// Option configures a Wallet.
+type Option func(*Wallet)
+
+// WithOpeningBalance is a test hook for the example server: it opens an
+// account the first time a callback names it, in that callback's currency,
+// with this balance. Without it an unknown account is refused with api_code
+// 101, as a real wallet must.
+func WithOpeningBalance(balance beexar.Money) Option {
+	return func(w *Wallet) { w.openingBalance = &balance }
 }
 
 var opTxID = regexp.MustCompile(`^op-tx-(\d+)$`)
 
 // New builds a wallet from a starting state.
-func New(state LedgerState) *Wallet {
+func New(state LedgerState, opts ...Option) *Wallet {
 	w := &Wallet{
 		accounts:        map[string]*account{},
 		transactions:    map[string]StoredTransaction{},
@@ -140,6 +152,9 @@ func New(state LedgerState) *Wallet {
 	// Continue the id sequence rather than restarting it, so ids stay unique
 	// across a restored state.
 	w.nextTx = max + 1
+	for _, opt := range opts {
+		opt(w)
+	}
 	return w
 }
 
@@ -174,7 +189,7 @@ func (w *Wallet) Balance(_ context.Context, req beexar.BalanceRequest, _ beexar.
 	w.mu.Lock()
 	defer w.mu.Unlock()
 
-	a, err := w.account(req.AccountID)
+	a, err := w.account(req.AccountID, req.Currency)
 	if err != nil {
 		return beexar.BalanceResult{}, err
 	}
@@ -186,7 +201,7 @@ func (w *Wallet) BetWin(_ context.Context, req beexar.BetWinRequest, _ beexar.Re
 	w.mu.Lock()
 	defer w.mu.Unlock()
 
-	a, err := w.account(req.AccountID)
+	a, err := w.account(req.AccountID, req.Currency)
 	if err != nil {
 		return beexar.BetWinResult{}, err
 	}
@@ -264,7 +279,7 @@ func (w *Wallet) Rollback(_ context.Context, req beexar.RollbackRequest, _ beexa
 	w.mu.Lock()
 	defer w.mu.Unlock()
 
-	a, err := w.account(req.AccountID)
+	a, err := w.account(req.AccountID, req.Currency)
 	if err != nil {
 		return beexar.RollbackResult{}, err
 	}
@@ -322,7 +337,7 @@ func (w *Wallet) Finish(_ context.Context, req beexar.FinishRequest, _ beexar.Re
 	w.mu.Lock()
 	defer w.mu.Unlock()
 
-	a, err := w.account(req.AccountID)
+	a, err := w.account(req.AccountID, req.Currency)
 	if err != nil {
 		return beexar.FinishResult{}, err
 	}
@@ -383,7 +398,7 @@ func (w *Wallet) FreespinsFinish(_ context.Context, req beexar.FreespinsFinishRe
 
 	// 3. Credit, and record the answer with the issue — one transaction in a
 	//    real ledger, like everything else here. Zero is a valid result.
-	a, err := w.account(issue.AccountID)
+	a, err := w.account(issue.AccountID, issue.Currency)
 	if err != nil {
 		return beexar.FreespinsFinishResult{}, err
 	}
@@ -395,8 +410,13 @@ func (w *Wallet) FreespinsFinish(_ context.Context, req beexar.FreespinsFinishRe
 	return beexar.FreespinsFinishResult{Balance: a.balance}, nil
 }
 
-func (w *Wallet) account(id string) (*account, error) {
+func (w *Wallet) account(id, currency string) (*account, error) {
 	a, ok := w.accounts[id]
+	if !ok && w.openingBalance != nil {
+		a = &account{currency: currency, balance: *w.openingBalance}
+		w.accounts[id] = a
+		ok = true
+	}
 	if !ok {
 		return nil, beexar.ErrInvalidPlayer(fmt.Sprintf("unknown account %s", id))
 	}

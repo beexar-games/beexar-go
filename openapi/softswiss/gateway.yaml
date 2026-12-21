@@ -15,15 +15,18 @@ info:
     over the raw request body using the operator's AUTH_TOKEN (API secret) as
     key. The hex-encoded signature is sent in the `X-REQUEST-SIGN` header.
 
-    For frontend demo sessions (browser-initiated), send 64 zero characters
-    as the signature value.
+    For a demo session without the operator's secret, send 64 zero characters
+    as the signature value (frontend mode). Any website may make that call,
+    from its server or from a browser: the demo launcher answers CORS for any
+    origin. A demo also opens with no API call at all, from the game link
+    https://games.beexar.com/{game_path}/{casino_id}/{game}/demo.
 
     ## Operator gating
 
     An operator may only call the endpoints for its own `integration_type`.
     Calling a SoftSwiss endpoint as a non-SoftSwiss operator returns 400 with
     `meta.api_code` 420.
-  version: v.2026.10.26
+  version: v.2026.12.21
 
 servers:
   - url: https://gateway.beexar.com
@@ -67,9 +70,11 @@ paths:
         '400':
           description: |
             Client error. `code` is always `invalid_argument`; the specific
-            meaning is in `meta.api_code` — 400 malformed body, 404 casino_id
-            unknown or mismatched, 405 game not available, 410 casino disabled,
-            420 endpoint not available for this integration_type, 154 currency
+            meaning is in `meta.api_code` — 400 malformed body, a body over
+            64 KiB or the casino's wallet callback URLs not configured, 404
+            casino_id unknown or mismatched, 405 game not available, 410
+            casino disabled (suspended, or not yet activated by Beexar), 420
+            endpoint not available for this integration_type, 154 currency
             not allowed / needs a feature subscription / bet limits missing.
           content:
             application/json:
@@ -77,7 +82,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
           description: |
-            Invalid request signature. This is the ONLY case answered with 403;
+            Missing or invalid request signature. This is the ONLY case answered with 403;
             `code` is `invalid_argument` and `meta.api_code` is `403`. Feature
             subscription and integration_type mismatches are 400 (api_code 154
             and 420 respectively).
@@ -101,7 +106,10 @@ paths:
         Launch a demo game session with virtual balance. Supports two modes:
         - Operator mode: signed request from the casino backend.
         - Frontend mode: X-REQUEST-SIGN set to 64 zero characters, operator
-          resolved by casino_id slug.
+          resolved by casino_id slug. Callable from any website, a browser
+          included: this endpoint answers CORS for any origin.
+        A casino still pending review plays demos; only a suspended one
+        refuses them.
       security:
         - requestSign: []
       requestBody:
@@ -120,17 +128,19 @@ paths:
         '400':
           description: |
             Client error. `code` is always `invalid_argument`; the specific
-            meaning is in `meta.api_code` — 400 malformed body, 404 casino_id
-            unknown or mismatched, 405 game not available, 410 casino disabled,
-            420 endpoint not available for this integration_type, 154 currency
-            not allowed / needs a feature subscription / bet limits missing.
+            meaning is in `meta.api_code` — 400 malformed body or a body over
+            64 KiB, 404 casino_id unknown or mismatched, 405 game not
+            available, 410 casino suspended, 420 endpoint not available for
+            this integration_type, 154
+            currency not allowed / needs a feature subscription / bet limits
+            missing.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
           description: |
-            Invalid request signature. This is the ONLY case answered with 403;
+            Missing or invalid request signature. This is the ONLY case answered with 403;
             `code` is `invalid_argument` and `meta.api_code` is `403`. Feature
             subscription and integration_type mismatches are 400 (api_code 154
             and 420 respectively).
@@ -184,8 +194,9 @@ paths:
         '400':
           description: |
             Client error. `code` is always `invalid_argument`; the specific
-            meaning is in `meta.api_code` — 400 malformed body, 404 casino_id
-            unknown, 410 casino disabled, 420 endpoint not available for this
+            meaning is in `meta.api_code` — 400 malformed body or a body over
+            64 KiB, 404 casino_id unknown, 410 casino disabled (suspended, or
+            not yet activated by Beexar), 420 endpoint not available for this
             integration_type.
           content:
             application/json:
@@ -193,8 +204,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
           description: |
-            Invalid request signature (`meta.api_code` 403), the only case
-            answered with 403.
+            Missing or invalid request signature (`meta.api_code` 403), the
+            only case answered with 403.
           content:
             application/json:
               schema:
@@ -249,10 +260,11 @@ paths:
         '400':
           description: |
             Client error. `code` is always `invalid_argument`; the specific
-            meaning is in `meta.api_code` — 400 malformed body or
-            freespins_quantity above 10000, 404 casino_id unknown, 406
-            freespins not available for the casino (no freespins finish
-            callback URL configured), 410 casino disabled, 420 endpoint not
+            meaning is in `meta.api_code` — 400 malformed body, a body over
+            64 KiB or freespins_quantity above 10000, 404 casino_id unknown,
+            406 freespins not available for the casino (no freespins finish
+            callback URL configured), 410 casino disabled (suspended, or not
+            yet activated by Beexar), 420 endpoint not
             available for this integration_type, 154 currency not allowed,
             405 a requested game is unknown to the casino, 608 a requested
             game plays no freespins, 601 a requested game has no bet levels
@@ -265,7 +277,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: Invalid request signature (`meta.api_code` 403).
+          description: Missing or invalid request signature (`meta.api_code` 403).
           content:
             application/json:
               schema:
@@ -313,8 +325,9 @@ paths:
         '400':
           description: |
             Client error. `code` is always `invalid_argument`; the specific
-            meaning is in `meta.api_code` — 400 malformed body, 404 casino_id
-            unknown, 410 casino disabled, 420 endpoint not available for this
+            meaning is in `meta.api_code` — 400 malformed body or a body over
+            64 KiB, 404 casino_id unknown, 410 casino disabled (suspended, or
+            not yet activated by Beexar), 420 endpoint not available for this
             integration_type, 611 the issue has already expired, 620 the
             issue has been played and can't be canceled.
           content:
@@ -322,7 +335,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: Invalid request signature (`meta.api_code` 403).
+          description: Missing or invalid request signature (`meta.api_code` 403).
           content:
             application/json:
               schema:
@@ -343,7 +356,7 @@ components:
       description: |
         HMAC-SHA256 signature of the raw request body (hex-encoded, 64 characters).
         Key: operator's AUTH_TOKEN (API secret).
-        For frontend demo sessions: send 64 zero characters.
+        For a demo session in frontend mode: send 64 zero characters.
 
   schemas:
     # Mirrors the SoftSwiss LauncherRealRequest field-for-field.
@@ -395,7 +408,10 @@ components:
         session_payload:
           type: string
           maxLength: 4096
-          description: Opaque string returned in wallet callbacks (beexar extension)
+          description: >-
+            Opaque string, echoed unchanged in the /balance, /betwin, /rollback
+            and /finish callbacks of this session (beexar extension). Not sent
+            in /freespins/finish: an issue outlives any one session.
 
     LauncherDemoRequest:
       type: object
@@ -445,8 +461,12 @@ components:
           type: string
           maxLength: 40
           pattern: "^[0-9]+(\\.[0-9]+)?$"
-          default: "10000"
-          description: Initial virtual balance amount (beexar extension)
+          description: >-
+            Initial virtual balance in the session currency (beexar extension).
+            Omitted, zero or unparsable: 10 000 USD at the current exchange rate,
+            rounded down to a round number the way FX-derived bet limits are
+            (about 13 000 000 NGN or 1 500 000 JPY). An operator custom
+            currency has no rate and starts at 10 000 of its units.
         urls:
           type: object
           properties:

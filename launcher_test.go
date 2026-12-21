@@ -45,7 +45,7 @@ func fakeGateway(t *testing.T, status int, response string) (*beexar.Client, *[]
 
 var issueRequest = beexar.FreespinsIssueRequest{
 	IssueID:           "fs-1",
-	Games:             []string{"dice", "plinko"},
+	Games:             []string{"dice", "crash"},
 	FreespinsQuantity: 10,
 	BetLevel:          2,
 	ValidUntil:        "2026-11-30T12:00:00Z",
@@ -80,7 +80,7 @@ func TestIssueFreespinsSignsTheExactBytesItSends(t *testing.T) {
 	want := map[string]any{
 		"casino_id":          "casinoxyz",
 		"issue_id":           "fs-1",
-		"games":              []any{"dice", "plinko"},
+		"games":              []any{"dice", "crash"},
 		"freespins_quantity": float64(10),
 		"bet_level":          float64(2),
 		"valid_until":        "2026-11-30T12:00:00Z",

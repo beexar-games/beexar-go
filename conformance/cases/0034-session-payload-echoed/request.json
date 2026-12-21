@@ -1,0 +1,7 @@
+{
+  "endpoint": "/balance",
+  "kind": "ledger",
+  "headers": {
+    "X-REQUEST-SIGN": "7bb12c495673fe76d972777688440eb5fce913af34d02a5abdbe0626fa4633af"
+  }
+}

@@ -1,8 +1,8 @@
 {
   "contracts": {
-    "api/providers/softswiss/wallet.yaml": "v.2026.10.25",
-    "api/softswiss/gateway.yaml": "v.2026.10.26",
-    "api/gateway.yaml": "v.2026.10.24",
+    "api/providers/softswiss/wallet.yaml": "v.2026.12.21",
+    "api/softswiss/gateway.yaml": "v.2026.12.21",
+    "api/gateway.yaml": "v.2026.12.21",
     "api/common/schemas.yaml": "v.2026.06.20"
   },
   "schemas": {
@@ -61,6 +61,9 @@
           },
           "session_id": {
             "type": "string"
+          },
+          "session_payload": {
+            "type": "string"
           }
         }
       },
@@ -100,6 +103,9 @@
             "type": "string"
           },
           "session_id": {
+            "type": "string"
+          },
+          "session_payload": {
             "type": "string"
           },
           "transactions": {
@@ -203,6 +209,9 @@
           "session_id": {
             "type": "string"
           },
+          "session_payload": {
+            "type": "string"
+          },
           "transactions": {
             "type": "array",
             "items": {
@@ -287,6 +296,9 @@
             "type": "string"
           },
           "session_id": {
+            "type": "string"
+          },
+          "session_payload": {
             "type": "string"
           }
         }
@@ -713,11 +725,40 @@
           "decoration": {
             "type": "string"
           },
+          "logoSources": {
+            "type": "array",
+            "items": {
+              "type": "ref",
+              "ref": "PreloaderLogoSource"
+            }
+          },
           "logoUrl": {
             "type": "string"
           },
           "vars": {
             "type": "object"
+          }
+        }
+      },
+      "PreloaderLogoSource": {
+        "required": [
+          "mime",
+          "tier",
+          "url"
+        ],
+        "properties": {
+          "mime": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "desktop",
+              "mobile"
+            ]
+          },
+          "url": {
+            "type": "string"
           }
         }
       },
@@ -778,7 +819,8 @@
               "dice",
               "plinko",
               "crash",
-              "rgs"
+              "rgs",
+              "testgame"
             ]
           },
           "currencies": {
@@ -823,8 +865,7 @@
             "enum": [
               "low",
               "medium",
-              "high",
-              "very_high"
+              "high"
             ]
           }
         }

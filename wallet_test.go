@@ -428,3 +428,63 @@ func TestHTTPHandlerTellsTheFreespinsResultFromTheRoundFinish(t *testing.T) {
 		}
 	}
 }
+
+// payloadWallet records the session_payload each callback handed it.
+type payloadWallet struct {
+	stubWallet
+	seen map[beexar.Route]string
+}
+
+func (w *payloadWallet) Balance(ctx context.Context, req beexar.BalanceRequest, rc beexar.RequestContext) (beexar.BalanceResult, error) {
+	w.seen[beexar.RouteBalance] = req.SessionPayload
+	return w.stubWallet.Balance(ctx, req, rc)
+}
+
+func (w *payloadWallet) BetWin(ctx context.Context, req beexar.BetWinRequest, rc beexar.RequestContext) (beexar.BetWinResult, error) {
+	w.seen[beexar.RouteBetWin] = req.SessionPayload
+	return w.stubWallet.BetWin(ctx, req, rc)
+}
+
+func (w *payloadWallet) Rollback(ctx context.Context, req beexar.RollbackRequest, rc beexar.RequestContext) (beexar.RollbackResult, error) {
+	w.seen[beexar.RouteRollback] = req.SessionPayload
+	return w.stubWallet.Rollback(ctx, req, rc)
+}
+
+func (w *payloadWallet) Finish(ctx context.Context, req beexar.FinishRequest, rc beexar.RequestContext) (beexar.FinishResult, error) {
+	w.seen[beexar.RouteFinish] = req.SessionPayload
+	return w.stubWallet.Finish(ctx, req, rc)
+}
+
+func TestSessionPayloadReachesTheHandlerOnAllFourCallbacks(t *testing.T) {
+	wallet := &payloadWallet{seen: map[beexar.Route]string{}}
+	s, err := beexar.NewWalletServer(wallet, testSecret)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const sp = `"session_payload":"lobby=7;campaign=xmas"`
+	bodies := map[beexar.Route]string{
+		beexar.RouteBalance: `{"account_id":"p","currency":"EUR","game_id":"d",` + sp + `}`,
+		beexar.RouteBetWin: `{"account_id":"p","currency":"EUR","game_id":"d","round_id":"r",` +
+			`"transactions":[{"id_provider":"t","type":"bet","amount":"1.00"}],` + sp + `}`,
+		beexar.RouteRollback: `{"account_id":"p","currency":"EUR","game_id":"d","round_id_provider":"r",` +
+			`"transactions":[{"id_provider":"rb","type":"rollback","original_id_provider":"t"}],` + sp + `}`,
+		beexar.RouteFinish: `{"account_id":"p","currency":"EUR","round_id":"r",` + sp + `}`,
+	}
+	for route, body := range bodies {
+		if out := dispatchSigned(s, route, body); out.Status != http.StatusOK {
+			t.Fatalf("%s: status = %d, want 200 (body %s)", route, out.Status, out.Body)
+		}
+		if got := wallet.seen[route]; got != "lobby=7;campaign=xmas" {
+			t.Errorf("%s: handler saw session_payload %q, want %q", route, got, "lobby=7;campaign=xmas")
+		}
+	}
+
+	// A launch without one leaves it empty.
+	if out := dispatchSigned(s, beexar.RouteBalance, `{"account_id":"p","currency":"EUR","game_id":"d"}`); out.Status != http.StatusOK {
+		t.Fatalf("status = %d, want 200 (body %s)", out.Status, out.Body)
+	}
+	if got := wallet.seen[beexar.RouteBalance]; got != "" {
+		t.Errorf("without session_payload the handler saw %q, want empty", got)
+	}
+}

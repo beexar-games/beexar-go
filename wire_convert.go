@@ -44,7 +44,7 @@ func (w wireBalanceRequest) toRequest() (BalanceRequest, error) {
 	if err != nil {
 		return BalanceRequest{}, err
 	}
-	return BalanceRequest{AccountID: accountID, Currency: currency, GameID: gameID, SessionID: w.SessionID}, nil
+	return BalanceRequest{AccountID: accountID, Currency: currency, GameID: gameID, SessionID: w.SessionID, SessionPayload: w.SessionPayload}, nil
 }
 
 func (w wireBetWinRequest) toRequest() (BetWinRequest, error) {
@@ -84,13 +84,14 @@ func (w wireBetWinRequest) toRequest() (BetWinRequest, error) {
 		return BetWinRequest{}, err
 	}
 	return BetWinRequest{
-		AccountID:    accountID,
-		Currency:     currency,
-		GameID:       gameID,
-		RoundID:      roundID,
-		Finished:     w.Finished,
-		Transactions: txs,
-		SessionID:    w.SessionID,
+		AccountID:      accountID,
+		Currency:       currency,
+		GameID:         gameID,
+		RoundID:        roundID,
+		Finished:       w.Finished,
+		Transactions:   txs,
+		SessionID:      w.SessionID,
+		SessionPayload: w.SessionPayload,
 	}, nil
 }
 
@@ -136,6 +137,7 @@ func (w wireRollbackRequest) toRequest() (RollbackRequest, error) {
 		Finished:        w.Finished,
 		Transactions:    txs,
 		SessionID:       w.SessionID,
+		SessionPayload:  w.SessionPayload,
 	}, nil
 }
 
@@ -152,7 +154,7 @@ func (w wireFinishRequest) toRequest() (FinishRequest, error) {
 	if err != nil {
 		return FinishRequest{}, err
 	}
-	return FinishRequest{AccountID: accountID, Currency: currency, RoundID: roundID, SessionID: w.SessionID}, nil
+	return FinishRequest{AccountID: accountID, Currency: currency, RoundID: roundID, SessionID: w.SessionID, SessionPayload: w.SessionPayload}, nil
 }
 
 func (w wireFreespinsFinishRequest) toRequest() (FreespinsFinishRequest, error) {

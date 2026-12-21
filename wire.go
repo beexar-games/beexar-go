@@ -5,10 +5,11 @@ package beexar
 // handler sees — which is where "amount" stops being a string and becomes Money.
 
 type wireBalanceRequest struct {
-	AccountID string `json:"account_id"`
-	Currency  string `json:"currency"`
-	GameID    string `json:"game_id"`
-	SessionID string `json:"session_id"`
+	AccountID      string `json:"account_id"`
+	Currency       string `json:"currency"`
+	GameID         string `json:"game_id"`
+	SessionID      string `json:"session_id"`
+	SessionPayload string `json:"session_payload"`
 }
 
 type wireBetWinTransaction struct {
@@ -18,13 +19,14 @@ type wireBetWinTransaction struct {
 }
 
 type wireBetWinRequest struct {
-	AccountID    string                  `json:"account_id"`
-	Currency     string                  `json:"currency"`
-	GameID       string                  `json:"game_id"`
-	RoundID      string                  `json:"round_id"`
-	Finished     bool                    `json:"finished"`
-	Transactions []wireBetWinTransaction `json:"transactions"`
-	SessionID    string                  `json:"session_id"`
+	AccountID      string                  `json:"account_id"`
+	Currency       string                  `json:"currency"`
+	GameID         string                  `json:"game_id"`
+	RoundID        string                  `json:"round_id"`
+	Finished       bool                    `json:"finished"`
+	Transactions   []wireBetWinTransaction `json:"transactions"`
+	SessionID      string                  `json:"session_id"`
+	SessionPayload string                  `json:"session_payload"`
 }
 
 type wireRollbackTransaction struct {
@@ -41,13 +43,15 @@ type wireRollbackRequest struct {
 	Finished        bool                      `json:"finished"`
 	Transactions    []wireRollbackTransaction `json:"transactions"`
 	SessionID       string                    `json:"session_id"`
+	SessionPayload  string                    `json:"session_payload"`
 }
 
 type wireFinishRequest struct {
-	AccountID string `json:"account_id"`
-	Currency  string `json:"currency"`
-	RoundID   string `json:"round_id"`
-	SessionID string `json:"session_id"`
+	AccountID      string `json:"account_id"`
+	Currency       string `json:"currency"`
+	RoundID        string `json:"round_id"`
+	SessionID      string `json:"session_id"`
+	SessionPayload string `json:"session_payload"`
 }
 
 type wireFreespinsFinishRequest struct {

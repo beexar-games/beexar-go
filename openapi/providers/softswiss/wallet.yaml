@@ -17,6 +17,11 @@ info:
     session that placed the bet). /balance carries the session of the open
     game URL. Always sent; operators are not required to use it.
 
+    `session_payload` (beexar extension) follows `session_id`: /balance,
+    /betwin, /rollback and /finish echo the `session_payload` of the launch
+    that opened that session, and carry it only when that launch sent one.
+    Freespins/Finish never carries it — an issue outlives any one session.
+
     ## Authentication
 
     All requests include an `X-REQUEST-SIGN` header containing the HMAC-SHA256
@@ -28,7 +33,7 @@ info:
     If the Game Aggregator receives a duplicate `id_provider`, it must return the
     original response without re-processing the transaction. Freespins/Finish is
     idempotent by `issue_id` in the same way.
-  version: v.2026.10.25
+  version: v.2026.12.21
 
 servers:
   - url: https://operator-wallet.example.com
@@ -342,6 +347,14 @@ components:
             Session identifier in UUID format: the session of the game URL the
             balance is read for.
           example: "7b115688-3849-490a-95bd-7c281d81c64c"
+        session_payload:
+          type: string
+          maxLength: 4096
+          description: >-
+            Echo of the launch request's session_payload (beexar extension);
+            present only when the launch sent one. Not sent in
+            /freespins/finish.
+          example: "opaque-operator-data"
 
     PlayerBalanceResponse:
       type: object
@@ -404,6 +417,14 @@ components:
             after the player relaunched the game and settles the round from a
             new session.
           example: "7b115688-3849-490a-95bd-7c281d81c64c"
+        session_payload:
+          type: string
+          maxLength: 4096
+          description: >-
+            Echo of the launch request's session_payload (beexar extension);
+            present only when the launch sent one. Not sent in
+            /freespins/finish.
+          example: "opaque-operator-data"
 
     RoundBetWinRequestTransaction:
       type: object
@@ -527,6 +548,14 @@ components:
             Session identifier in UUID format: the session the round was
             opened in (the `session_id` of the /betwin being reversed).
           example: "7b115688-3849-490a-95bd-7c281d81c64c"
+        session_payload:
+          type: string
+          maxLength: 4096
+          description: >-
+            Echo of the launch request's session_payload (beexar extension);
+            present only when the launch sent one. Not sent in
+            /freespins/finish.
+          example: "opaque-operator-data"
 
     RoundRollbackRequestTransaction:
       type: object
@@ -622,6 +651,14 @@ components:
             Session identifier in UUID format: the session the round was
             opened in (the `session_id` of its /betwin requests).
           example: "7b115688-3849-490a-95bd-7c281d81c64c"
+        session_payload:
+          type: string
+          maxLength: 4096
+          description: >-
+            Echo of the launch request's session_payload (beexar extension);
+            present only when the launch sent one. Not sent in
+            /freespins/finish.
+          example: "opaque-operator-data"
 
     RoundFinishResponse:
       type: object

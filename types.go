@@ -41,6 +41,9 @@ type BalanceRequest struct {
 	Currency  string `json:"currency"`
 	GameID    string `json:"game_id"`
 	SessionID string `json:"session_id,omitempty"`
+	// SessionPayload echoes the launch request's session_payload; empty when
+	// the launch sent none.
+	SessionPayload string `json:"session_payload,omitempty"`
 }
 
 // BalanceResult answers a BalanceRequest.
@@ -78,6 +81,9 @@ type BetWinRequest struct {
 	// Transactions arrive in request order. Apply them in this order, atomically.
 	Transactions []BetWinTransaction
 	SessionID    string
+	// SessionPayload echoes the launch request's session_payload; empty when
+	// the launch sent none.
+	SessionPayload string
 }
 
 // BetWinTransactionResult is your answer for one transaction.
@@ -125,6 +131,9 @@ type RollbackRequest struct {
 	Finished        bool
 	Transactions    []RollbackTransaction
 	SessionID       string
+	// SessionPayload echoes the launch request's session_payload; empty when
+	// the launch sent none.
+	SessionPayload string
 }
 
 // RollbackTransactionResult is your answer for one rollback transaction.
@@ -149,6 +158,9 @@ type FinishRequest struct {
 	Currency  string
 	RoundID   string
 	SessionID string
+	// SessionPayload echoes the launch request's session_payload; empty when
+	// the launch sent none.
+	SessionPayload string
 }
 
 // FinishResult answers a FinishRequest.

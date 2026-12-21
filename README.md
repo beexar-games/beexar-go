@@ -82,7 +82,8 @@ mux.Handle("/wallet/", server.NewHandler())
 Then point the four callback URLs in the backoffice at
 `https://your-host/wallet/{balance,betwin,rollback,finish}` and run the
 [Integration Test Game](https://docs.beexar.com/guides/testing/) — 29 scenarios
-against your implementation.
+against your implementation, launched with `game: "integration-test"` while
+your casino is in test mode.
 
 A complete, correct wallet you can read in one sitting:
 [`examples/inmemory`](./examples/inmemory/wallet.go). A runnable server:
@@ -113,7 +114,7 @@ string, so an amount can never become a `float64` on the way past.
 
 ```go
 beexar.MustParseMoney("100.00").Sub(beexar.MustParseMoney("0.30")).String() // "99.70"
-beexar.MoneyFromMinorUnits(big.NewInt(9970), 2)                             // "99.70" from an integer ledger
+m, err := beexar.MoneyFromMinorUnits(big.NewInt(9970), 2)                   // m is "99.70", from an integer ledger
 ```
 
 `"1E2000000000"` and anything past 16 decimals is rejected on shape, before any
